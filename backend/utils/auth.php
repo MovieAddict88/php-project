@@ -1,0 +1,9 @@
+<?php
+function require_auth() {
+    session_start();
+    if (!isset($_SESSION['user_id'])) {
+        http_response_code(401);
+        echo json_encode(['message' => 'Unauthorized']);
+        exit();
+    }
+}
