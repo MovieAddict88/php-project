@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internet Billing System - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <h2>IBS</h2>
+            <ul>
+                <li><a href="#" class="nav-link active" data-target="dashboard-view">Dashboard</a></li>
+                <li><a href="#" class="nav-link" data-target="clients-view">Clients</a></li>
+                <li><a href="#" class="nav-link" data-target="users-view">Users</a></li>
+                <li><a href="#" class="nav-link" data-target="invoices-view">Invoices</a></li>
+                <li><a href="#" class="nav-link" data-target="payments-view">Payments</a></li>
+                <li><a href="#" class="nav-link" data-target="monitoring-view">Monitoring</a></li>
+                <li><a href="#" class="nav-link" data-target="disconnected-view">Disconnected</a></li>
+                <li><a href="#" id="logout-btn">Logout</a></li>
+            </ul>
+        </aside>
+        <main class="main-content">
+            <header class="header">
+                <h1>Dashboard</h1>
+                <button class="btn" id="add-client-btn">Add Client</button>
+            </header>
+            <div id="dashboard-view" class="view">
+                <div class="card">
+                    <h3>Client Status Overview</h3>
+                    <canvas id="client-status-chart"></canvas>
+                </div>
+            </div>
+            <div id="clients-view" class="view" style="display: none;">
+                <div class="card">
+                    <h3>Clients</h3>
+                    <table class="table" id="clients-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="users-view" class="view" style="display: none;">
+                <div class="card">
+                    <h3>Users</h3>
+                    <table class="table" id="users-table">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="invoices-view" class="view" style="display: none;">
+                <div class="card">
+                    <h3>Invoices</h3>
+                    <table class="table" id="invoices-table">
+                        <thead>
+                            <tr>
+                                <th>Client</th>
+                                <th>Amount</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="payments-view" class="view" style="display: none;">
+                <div class="card">
+                    <h3>Payments</h3>
+                    <table class="table" id="payments-table">
+                        <thead>
+                            <tr>
+                                <th>Invoice ID</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="monitoring-view" class="view" style="display: none;">
+                <div class="card">
+                    <h3>User and Client Monitoring</h3>
+                    <table class="table" id="monitoring-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Client</th>
+                                <th>Activity</th>
+                                <th>Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="disconnected-view" class="view" style="display: none;">
+                <div class="card">
+                    <h3>Disconnected Clients</h3>
+                    <table class="table" id="disconnected-table">
+                        <thead>
+                            <tr>
+                                <th>Client</th>
+                                <th>Reason</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Client Modal -->
+    <div id="add-client-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Add Client</h2>
+            <form id="add-client-form">
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="text" id="phone" name="phone" required>
+                </div>
+                <div class="form-group">
+                    <label for="address">Address</label>
+                    <textarea id="address" name="address" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="due_date">Due Date</label>
+                    <input type="date" id="due_date" name="due_date" required>
+                </div>
+                <input type="hidden" id="user_id" name="user_id" value="1"> <!-- This should be dynamically set -->
+                <button type="submit" class="btn">Add Client</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Client Modal -->
+    <div id="edit-client-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Edit Client</h2>
+            <form id="edit-client-form">
+                <input type="hidden" id="edit-client-id" name="id">
+                <div class="form-group">
+                    <label for="edit-name">Name</label>
+                    <input type="text" id="edit-name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-email">Email</label>
+                    <input type="email" id="edit-email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-phone">Phone</label>
+                    <input type="text" id="edit-phone" name="phone" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-address">Address</label>
+                    <textarea id="edit-address" name="address" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="edit-status">Status</label>
+                    <select id="edit-status" name="status">
+                        <option value="PAID">PAID</option>
+                        <option value="UNPAID">UNPAID</option>
+                        <option value="PENDING">PENDING</option>
+                        <option value="DISCONNECTED">DISCONNECTED</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-due-date">Due Date</label>
+                    <input type="date" id="edit-due-date" name="due_date" required>
+                </div>
+                <input type="hidden" id="edit-user-id" name="user_id" value="1"> <!-- This should be dynamically set -->
+                <button type="submit" class="btn">Update Client</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div id="edit-user-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Edit User</h2>
+            <form id="edit-user-form">
+                <input type="hidden" id="edit-user-id" name="id">
+                <div class="form-group">
+                    <label for="edit-username">Username</label>
+                    <input type="text" id="edit-username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-user-email">Email</label>
+                    <input type="email" id="edit-user-email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-role">Role</label>
+                    <select id="edit-role" name="role">
+                        <option value="admin">Admin</option>
+                        <option value="user">User</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">Update User</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Invoice Modal -->
+    <div id="edit-invoice-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Edit Invoice</h2>
+            <form id="edit-invoice-form">
+                <input type="hidden" id="edit-invoice-id" name="id">
+                <div class="form-group">
+                    <label for="edit-invoice-client-id">Client</label>
+                    <select id="edit-invoice-client-id" name="client_id" required></select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-invoice-amount">Amount</label>
+                    <input type="number" id="edit-invoice-amount" name="amount" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-invoice-due-date">Due Date</label>
+                    <input type="date" id="edit-invoice-due-date" name="due_date" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-invoice-status">Status</label>
+                    <select id="edit-invoice-status" name="status">
+                        <option value="PAID">PAID</option>
+                        <option value="UNPAID">UNPAID</option>
+                        <option value="PENDING">PENDING</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">Update Invoice</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
